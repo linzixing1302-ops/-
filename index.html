@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EcoTrail 探险地图</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'nature-bg': '#f0f9ff', // Sky 50
+              'nature-card': '#ffffff',
+              'nature-primary': '#0ea5e9', // Sky 500
+              'nature-secondary': '#10b981', // Emerald 500
+              'nature-accent': '#f59e0b', // Amber 500
+              'nature-text': '#0f172a', // Slate 900
+            },
+            fontFamily: {
+              sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans', 'sans-serif', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'],
+            },
+            animation: {
+              'scroll-up': 'scroll-up 40s linear infinite',
+              'scroll-up-slow': 'scroll-up 60s linear infinite',
+              'scroll-up-fast': 'scroll-up 30s linear infinite',
+              'scroll-left': 'scroll-left 20s linear infinite',
+            },
+            keyframes: {
+              'scroll-up': {
+                '0%': { transform: 'translateY(0)' },
+                '100%': { transform: 'translateY(-50%)' },
+              },
+              'scroll-left': {
+                '0%': { transform: 'translateX(100vw)' },
+                '100%': { transform: 'translateX(-100%)' },
+              }
+            }
+          },
+        },
+      };
+    </script>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "recharts": "https://aistudiocdn.com/recharts@^3.4.1",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.554.0"
+  }
+}
+</script>
+</head>
+  <body class="bg-nature-bg text-nature-text antialiased selection:bg-nature-primary selection:text-white">
+    <div id="root"></div>
+  </body>
+</html>
