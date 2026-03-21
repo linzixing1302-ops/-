@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { DiaryEntry, AIReport, LoadState } from '../types';
 import { generateGrowthReport } from '../services/geminiService';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
-import { Sparkles, Brain, TrendingUp, Target, AlertCircle, Calendar } from 'lucide-react';
+import { Sparkles, Brain, TrendingUp, Target, AlertCircle, Calendar, Share2, Download, Loader2 } from 'lucide-react';
+import * as htmlToImage from 'html-to-image';
 
 interface SummitViewsProps {
   entries: DiaryEntry[];
@@ -12,6 +13,8 @@ export const SummitViews: React.FC<SummitViewsProps> = ({ entries }) => {
   const [report, setReport] = useState<AIReport | null>(null);
   const [status, setStatus] = useState<LoadState>(LoadState.IDLE);
   const [error, setError] = useState<string>('');
+  const [isSharing, setIsSharing] = useState(false);
+  const reportRef = useRef<HTMLDivElement>(null);
   
   // Date Range
   const [startDate, setStartDate] = useState('');
@@ -34,6 +37,32 @@ export const SummitViews: React.FC<SummitViewsProps> = ({ entries }) => {
     } catch (e: any) {
       setStatus(LoadState.ERROR);
       setError(e.message || "无法到达顶峰（请求失败）。");
+    }
+  };
+
+  const handleShare = async () => {
+    if (!reportRef.current) return;
+    setIsSharing(true);
+    try {
+      // Small delay to ensure everything is rendered
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      const dataUrl = await htmlToImage.toPng(reportRef.current, {
+        backgroundColor: '#f8fafc', // nature-bg color
+        style: {
+          padding: '20px',
+        }
+      });
+      
+      const link = document.createElement('a');
+      link.download = `Echo-成长分析-${new Date().toISOString().split('T')[0]}.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch (err) {
+      console.error('Failed to share report:', err);
+      alert('生成分享图片失败，请重试');
+    } finally {
+      setIsSharing(false);
     }
   };
 
@@ -77,14 +106,26 @@ export const SummitViews: React.FC<SummitViewsProps> = ({ entries }) => {
             </div>
 
             {status !== LoadState.LOADING && (
+              <div className="flex gap-2 w-full sm:w-auto">
+                {status === LoadState.SUCCESS && report && (
+                  <button 
+                    onClick={handleShare}
+                    disabled={isSharing}
+                    className="flex-1 sm:flex-none bg-white text-slate-700 border border-slate-200 px-6 py-3 rounded-xl font-semibold shadow-sm hover:bg-slate-50 transition-all flex items-center justify-center disabled:opacity-50"
+                  >
+                    {isSharing ? <Loader2 size={20} className="animate-spin mr-2" /> : <Share2 size={20} className="mr-2" />}
+                    分享报告
+                  </button>
+                )}
                 <button 
-                onClick={handleAnalyze}
-                disabled={filteredEntries.length < 1}
-                className="w-full sm:w-auto bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-xl font-semibold shadow-lg shadow-indigo-200 hover:scale-105 transition-transform flex items-center justify-center disabled:opacity-50 disabled:scale-100"
+                  onClick={handleAnalyze}
+                  disabled={filteredEntries.length < 1}
+                  className="flex-1 sm:flex-none bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-xl font-semibold shadow-lg shadow-indigo-200 hover:scale-105 transition-transform flex items-center justify-center disabled:opacity-50 disabled:scale-100"
                 >
-                <Brain size={20} className="mr-2" />
-                {status === LoadState.SUCCESS ? '刷新报告' : '生成报告'}
+                  <Brain size={20} className="mr-2" />
+                  {status === LoadState.SUCCESS ? '刷新报告' : '生成报告'}
                 </button>
+              </div>
             )}
         </div>
       </div>
@@ -104,7 +145,26 @@ export const SummitViews: React.FC<SummitViewsProps> = ({ entries }) => {
       )}
 
       {status === LoadState.SUCCESS && report && (
-        <div className="space-y-6 animate-fade-in">
+        <div ref={reportRef} className="space-y-6 animate-fade-in bg-nature-bg p-4 rounded-3xl">
+          {/* Header for shared image - only visible during export */}
+          {isSharing && (
+            <div className="flex justify-between items-center mb-6 px-4 py-4 bg-white rounded-2xl shadow-sm border border-indigo-100">
+               <div className="flex items-center">
+                  <div className="bg-indigo-100 p-2 rounded-lg mr-3">
+                    <Sparkles className="text-indigo-600" size={24} />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-800">Echo 成长分析报告</h2>
+                    <p className="text-xs text-slate-500">记录每一份微小的进步</p>
+                  </div>
+               </div>
+               <div className="text-right">
+                  <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">生成日期</div>
+                  <div className="text-sm font-medium text-slate-600">{new Date().toLocaleDateString()}</div>
+               </div>
+            </div>
+          )}
+
           {/* Summary Card */}
           <div className="bg-white rounded-3xl p-6 shadow-sm border border-indigo-50 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full blur-3xl opacity-50 -mr-16 -mt-16 pointer-events-none"></div>
@@ -185,6 +245,17 @@ export const SummitViews: React.FC<SummitViewsProps> = ({ entries }) => {
              </div>
           </div>
 
+          {/* Footer for shared image */}
+          {isSharing && (
+            <div className="flex justify-between items-center mt-8 px-4 py-4 bg-white/50 rounded-2xl border border-white/50">
+               <div className="text-xs text-slate-400">
+                  由 Echo 智能成长助手生成
+               </div>
+               <div className="text-xs font-bold text-indigo-400">
+                  #记录成长 #AI分析
+               </div>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -1,6 +1,6 @@
 import { DiaryEntry, UserProfile } from './types';
 
-export const APP_NAME = "的探险地图";
+export const APP_NAME = "的打怪升级之旅";
 
 export const DEFAULT_BACKGROUND_IMAGES = [
   'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80',

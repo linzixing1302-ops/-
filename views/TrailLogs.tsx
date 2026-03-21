@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { DiaryEntry } from '../types';
 import { EntryCard } from '../components/EntryCard';
-import { Search, Plus, X, Image as ImageIcon, Filter, Loader2, PlusCircle } from 'lucide-react';
+import { Search, Plus, X, Image as ImageIcon, Filter, Loader2, PlusCircle, Trash2 } from 'lucide-react';
 import { analyzeEntry } from '../services/geminiService';
 import { MOOD_PRESETS } from '../constants';
 
@@ -9,9 +9,10 @@ interface TrailLogsProps {
   entries: DiaryEntry[];
   onAddEntry: (entry: DiaryEntry) => void;
   onUpdateEntry: (entry: DiaryEntry) => void;
+  onDeleteEntry: (id: string) => void;
 }
 
-export const TrailLogs: React.FC<TrailLogsProps> = ({ entries, onAddEntry, onUpdateEntry }) => {
+export const TrailLogs: React.FC<TrailLogsProps> = ({ entries, onAddEntry, onUpdateEntry, onDeleteEntry }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [isEditingId, setIsEditingId] = useState<string | null>(null);
@@ -42,27 +43,29 @@ export const TrailLogs: React.FC<TrailLogsProps> = ({ entries, onAddEntry, onUpd
   }, [entries]);
 
   const filteredEntries = useMemo(() => {
-    return entries.filter(e => {
-      const matchesSearch = 
-        e.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        e.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        e.tags.some(t => t.toLowerCase().includes(searchTerm.toLowerCase()));
+    return entries
+      .filter(e => {
+        const matchesSearch = 
+          e.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          e.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          e.tags.some(t => t.toLowerCase().includes(searchTerm.toLowerCase()));
 
-      const matchesDate = 
-        (!filterStartDate || e.date >= filterStartDate) &&
-        (!filterEndDate || e.date <= filterEndDate);
+        const matchesDate = 
+          (!filterStartDate || e.date >= filterStartDate) &&
+          (!filterEndDate || e.date <= filterEndDate);
 
-      const matchesTag = 
-        !filterTag || e.tags.includes(filterTag);
+        const matchesTag = 
+          !filterTag || e.tags.includes(filterTag);
 
-      return matchesSearch && matchesDate && matchesTag;
-    });
+        return matchesSearch && matchesDate && matchesTag;
+      })
+      .sort((a, b) => b.date.localeCompare(a.date));
   }, [entries, searchTerm, filterStartDate, filterEndDate, filterTag]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files) {
-      Array.from(files).forEach(file => {
+      Array.from(files).forEach((file: File) => {
         const reader = new FileReader();
         reader.onloadend = () => {
            setImages(prev => [...prev, reader.result as string]);
@@ -115,6 +118,13 @@ export const TrailLogs: React.FC<TrailLogsProps> = ({ entries, onAddEntry, onUpd
     setCustomMood('');
     setIsAdding(false);
     setIsAnalyzing(false);
+  };
+
+  const handleDelete = () => {
+    if (isEditingId) {
+      onDeleteEntry(isEditingId);
+      resetForm();
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -232,9 +242,21 @@ export const TrailLogs: React.FC<TrailLogsProps> = ({ entries, onAddEntry, onUpd
           <div className="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl max-h-[90vh] overflow-y-auto flex flex-col">
             <div className="flex justify-between items-center mb-4 shrink-0">
               <h2 className="text-2xl font-bold text-slate-800">{isEditingId ? '修改记录' : '新篇章'}</h2>
-              <button onClick={resetForm} className="p-2 hover:bg-slate-100 rounded-full">
-                <X size={24} />
-              </button>
+              <div className="flex gap-2">
+                {isEditingId && (
+                  <button 
+                    type="button"
+                    onClick={handleDelete}
+                    className="p-2 text-rose-500 hover:bg-rose-50 rounded-full transition-colors"
+                    title="删除记录"
+                  >
+                    <Trash2 size={24} />
+                  </button>
+                )}
+                <button onClick={resetForm} className="p-2 hover:bg-slate-100 rounded-full">
+                  <X size={24} />
+                </button>
+              </div>
             </div>
             
             <form onSubmit={handleSubmit} className="space-y-5 overflow-y-auto flex-1 pr-2">
@@ -360,6 +382,7 @@ export const TrailLogs: React.FC<TrailLogsProps> = ({ entries, onAddEntry, onUpd
                 entry={entry} 
                 onToggleStar={toggleStar}
                 onEdit={openEdit}
+                onDelete={onDeleteEntry}
             />
           ))
         ) : (

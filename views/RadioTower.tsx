@@ -49,12 +49,20 @@ export const RadioTower: React.FC<RadioTowerProps> = ({ userProfile, onUpdatePro
 
   const handleFortune = async () => {
     setFortuneState(LoadState.LOADING);
+    setFortune(null); // Clear previous fortune
     try {
       const result = await generateDailyFortune(formData);
       setFortune(result);
       setFortuneState(LoadState.SUCCESS);
     } catch (e) {
-        setFortuneState(LoadState.ERROR);
+      console.error("Fortune error:", e);
+      setFortuneState(LoadState.ERROR);
+      // Fallback if the API fails
+      setFortune({
+        luckLevel: "中平",
+        content: "星象仪暂时失灵，宇宙信号微弱。也许这是让你静心思考的暗示。",
+        luckyItem: "一杯温热的白开水"
+      });
     }
   };
 

@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { DiaryEntry } from '../types';
-import { Calendar, Tag, Smile, Star, Edit2, Bot, ChevronDown, ChevronUp } from 'lucide-react';
+import { Calendar, Tag, Smile, Star, Edit2, Bot, ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 
 interface EntryCardProps {
   entry: DiaryEntry;
   onToggleStar: (id: string) => void;
   onEdit: (entry: DiaryEntry) => void;
+  onDelete: (id: string) => void;
 }
 
-export const EntryCard: React.FC<EntryCardProps> = ({ entry, onToggleStar, onEdit }) => {
+export const EntryCard: React.FC<EntryCardProps> = ({ entry, onToggleStar, onEdit, onDelete }) => {
   const [showFeedback, setShowFeedback] = useState(false);
   const hasImages = entry.images && entry.images.length > 0;
 
@@ -31,8 +32,16 @@ export const EntryCard: React.FC<EntryCardProps> = ({ entry, onToggleStar, onEdi
         <button 
           onClick={() => onEdit(entry)}
           className="p-2 rounded-full text-slate-300 hover:text-nature-primary hover:bg-slate-50/80 transition-colors backdrop-blur-sm"
+          title="编辑"
         >
           <Edit2 size={16} />
+        </button>
+        <button 
+          onClick={() => onDelete(entry.id)}
+          className="p-2 rounded-full text-slate-300 hover:text-rose-500 hover:bg-rose-50/80 transition-colors backdrop-blur-sm"
+          title="删除"
+        >
+          <Trash2 size={16} />
         </button>
       </div>
 

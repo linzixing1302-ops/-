@@ -71,12 +71,18 @@ const App: React.FC = () => {
     setUserProfile(profile);
   };
 
+  const handleDeleteEntry = (id: string) => {
+    if (window.confirm('确定要删除这条记忆吗？此操作不可撤销。')) {
+      setEntries(prev => prev.filter(e => e.id !== id));
+    }
+  };
+
   const renderPage = () => {
     switch (currentPage) {
       case PageView.BASE_CAMP:
         return <BaseCamp onNavigate={setCurrentPage} userProfile={userProfile} onUpdateProfile={handleUpdateProfile} entries={entries} />;
       case PageView.TRAIL_LOGS:
-        return <TrailLogs entries={entries} onAddEntry={handleAddEntry} onUpdateEntry={handleUpdateEntry} />;
+        return <TrailLogs entries={entries} onAddEntry={handleAddEntry} onUpdateEntry={handleUpdateEntry} onDeleteEntry={handleDeleteEntry} />;
       case PageView.SUMMIT_VIEWS:
         return <SummitViews entries={entries} />;
       case PageView.RADIO_TOWER:
